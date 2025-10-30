@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kazı Kazan Simülasyon Oyunu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header glass-card">
+        <div class="branding">
+          <div class="logo">₺</div>
+          <div>
+            <h1>Kazı Kazan Simülasyonu</h1>
+            <p class="subtitle">Şansını dene, büyük ödülü yakala!</p>
+          </div>
+        </div>
+        <div class="balance-section">
+          <span class="balance-label">Bakiye</span>
+          <span id="balanceAmount" class="balance-amount">0 TL</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="control-panel">
+          <article class="glass-card ad-card">
+            <div class="card-header">
+              <h2>Reklam İzle ve Kazan</h2>
+              <span class="tag">+50 TL</span>
+            </div>
+            <p>
+              Reklamı izlemek için butona tıkla. 5 saniyelik reklam bittikten
+              sonra bakiyene 50 TL eklenecek.
+            </p>
+            <button id="watchAdBtn" class="primary-button">
+              Reklamı İzle
+            </button>
+            <div id="adLoading" class="ad-loading hidden">
+              <div class="spinner"></div>
+              <span class="countdown">
+                <span id="adCountdown">5</span> sn
+              </span>
+            </div>
+          </article>
+
+          <article class="glass-card ticket-card">
+            <div class="card-header">
+              <h2>Kazı Kazan Kartları</h2>
+              <span class="tag accent">Gerçekçi Efekt</span>
+            </div>
+            <div id="ticketList" class="ticket-list"></div>
+          </article>
+
+          <article class="glass-card info-card">
+            <h2>Oyun Akışı</h2>
+            <ol>
+              <li>Reklam izleyerek bakiyeni artır.</li>
+              <li>Beğendiğin fiyat aralığındaki kartı satın al.</li>
+              <li>Kartın üzerindeki kapalı alanları kazı.</li>
+              <li>3 aynı rakamı yakalarsan ödül senin!</li>
+              <li>Kazandığın miktar otomatik olarak bakiyene eklenir.</li>
+            </ol>
+          </article>
+        </section>
+
+        <section class="board-panel">
+          <article class="glass-card board-card">
+            <div class="board-header">
+              <div>
+                <h2 id="currentTicketTitle">Bir kart seç</h2>
+                <p id="currentTicketInfo" class="board-subtitle">
+                  Başlamak için bir kazı kazan kartı satın al.
+                </p>
+              </div>
+              <div class="board-actions">
+                <button id="resetBtn" class="ghost-button">Sıfırla</button>
+              </div>
+            </div>
+            <div id="scratchBoard" class="scratch-board disabled">
+              <div class="empty-board">
+                <div class="empty-icon">🎟️</div>
+                <p>Henüz bir kart satın almadın.</p>
+                <span>Şansını denemek için sol taraftan kart seç.</span>
+              </div>
+            </div>
+            <div id="boardMessage" class="board-message"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="background-ornaments">
+      <div class="orb orb-one"></div>
+      <div class="orb orb-two"></div>
+      <div class="orb orb-three"></div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
