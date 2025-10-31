@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kazı Kazan Simülasyon Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --primary: #ffd700;
+      --primary-light: #ffe55c;
+      --primary-dark: #ffb700;
+      --accent: #00d084;
+      --accent-dark: #00b870;
+      --bg-dark: #0a0e27;
+      --bg-medium: #1a1f3a;
+      --bg-light: #2a2f4a;
+      --text-primary: #ffffff;
+      --text-secondary: #b8bcc8;
+      --success: #00d084;
+      --danger: #ff4757;
+      --warning: #ffa502;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --shadow-glow: 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .branding {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: bold;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .branding h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .balance-section {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.25rem;
+    }
+
+    .balance-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .balance-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: transform 0.3s ease;
+    }
+
+    .balance-amount.pulse {
+      animation: pulse 0.6s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2rem;
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .tag {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: var(--bg-dark);
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tag.accent {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    }
+
+    .ad-card p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .primary-button {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .primary-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 208, 132, 0.4);
+    }
+
+    .primary-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ad-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-top: 1rem;
+    }
+
+    .ad-loading.hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .countdown {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .ticket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .ticket-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .ticket-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .ticket-price {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .ticket-chance {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .buy-button {
+      padding: 0.5rem 1rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: none;
+      border-radius: 8px;
+      color: var(--bg-dark);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .buy-button:hover {
+      transform: scale(1.05);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .info-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-card ol {
+      padding-left: 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    .info-card li {
+      margin-bottom: 0.5rem;
+    }
+
+    .board-card {
+      height: fit-content;
+      min-height: 500px;
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    .board-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .board-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .board-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .ghost-button {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .ghost-button:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(255, 71, 87, 0.1);
+    }
+
+    .scratch-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(192, 192, 192, 0.1) 100%);
+      border-radius: 12px;
+      min-height: 400px;
+    }
+
+    .scratch-board.disabled {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-board {
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-board p {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .empty-board span {
+      font-size: 0.9rem;
+    }
+
+    .scratch-cell {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      isolation: isolate;
+    }
+
+    .scratch-cell:hover:not(.scratched) {
+      transform: scale(1.05);
+    }
+
+    .scratch-cell.scratched {
+      cursor: default;
+    }
+
+    .cell-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--bg-medium) 0%, var(--bg-light) 100%);
+      color: var(--primary);
+      text-shadow: 0 2px 8px rgba(255, 215, 0, 0.35);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 0;
+    }
+
+    .scratch-cell.scratched .cell-value {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cell-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #d7d7d7 0%, #7f8c8d 50%, #bdc3c7 100%);
+      cursor: pointer;
+      z-index: 2;
+      transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+    }
+
+    .cell-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.25) 0px,
+        rgba(255, 255, 255, 0.25) 6px,
+        rgba(255, 255, 255, 0.05) 6px,
+        rgba(255, 255, 255, 0.05) 12px
+      );
+      mix-blend-mode: screen;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .cell-overlay::after {
+      content: "";
+      position: absolute;
+      top: -100%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%);
+      animation: shimmer 2.6s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: rotate(0deg) translateX(0%);
+      }
+      50% {
+        transform: rotate(10deg) translateX(20%);
+      }
+      100% {
+        transform: rotate(0deg) translateX(0%);
+      }
+    }
+
+    .scratch-cell.scratched .cell-overlay {
+      opacity: 0;
+      transform: scale(1.25) rotate(8deg);
+      filter: blur(6px);
+    }
+
+    .scratch-cell.win {
+      box-shadow: 0 0 22px rgba(0, 208, 132, 0.6), 0 0 12px rgba(255, 255, 255, 0.25);
+      transform: scale(1.02);
+    }
+
+    .scratch-cell.win .cell-value {
+      color: var(--accent);
+      text-shadow: 0 4px 16px rgba(0, 208, 132, 0.4);
+    }
+
+    .board-message {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+
+    .board-message.show {
+      display: block;
+      animation: slideIn 0.5s ease;
+    }
+
+    .board-message.win {
+      background: linear-gradient(135deg, rgba(0, 208, 132, 0.2) 0%, rgba(0, 208, 132, 0.1) 100%);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .board-message.lose {
+      background: linear-gradient(135deg, rgba(255, 71, 87, 0.2) 0%, rgba(255, 71, 87, 0.1) 100%);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .toast {
+      padding: 1rem 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 300px;
+      animation: toastIn 0.3s ease;
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .toast.warning {
+      border-left: 4px solid var(--warning);
+    }
+
+    .toast-icon {
+      font-size: 1.5rem;
+    }
+
+    .toast-message {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .background-ornaments {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .orb-one {
+      width: 400px;
+      height: 400px;
+      background: var(--primary);
+      top: -200px;
+      right: -200px;
+    }
+
+    .orb-two {
+      width: 300px;
+      height: 300px;
+      background: var(--accent);
+      bottom: -150px;
+      left: -150px;
+      animation-delay: -5s;
+    }
+
+    .orb-three {
+      width: 250px;
+      height: 250px;
+      background: var(--primary);
+      top: 50%;
+      left: 50%;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(50px, -50px) scale(1.1); }
+      66% { transform: translate(-50px, 50px) scale(0.9); }
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      
+      .control-panel {
+        order: 1;
+      }
+      
+      .board-panel {
+        order: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app {
+        padding: 1rem;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .balance-section {
+        align-items: flex-start;
+      }
+      
+      .branding h1 {
+        font-size: 1.5rem;
+      }
+      
+      .balance-amount {
+        font-size: 1.75rem;
+      }
+      
+      .scratch-board {
+        gap: 0.5rem;
+        padding: 1rem;
+      }
+      
+      .cell-value {
+        font-size: 2rem;
+      }
+      
+      .toast-container {
+        left: 1rem;
+        right: 1rem;
+        top: 1rem;
+      }
+      
+      .toast {
+        min-width: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .ticket-item {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+      }
+      
+      .buy-button {
+        width: 100%;
+      }
+      
+      .board-header {
+        flex-direction: column;
+      }
+      
+      .board-actions {
+        width: 100%;
+      }
+      
+      .ghost-button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header glass-card">
+      <div class="branding">
+        <div class="logo">₺</div>
+        <div>
+          <h1>Kazı Kazan Simülasyonu</h1>
+          <p class="subtitle">Şansını dene, büyük ödülü yakala!</p>
+        </div>
+      </div>
+      <div class="balance-section">
+        <span class="balance-label">Bakiye</span>
+        <span id="balanceAmount" class="balance-amount">0 TL</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="control-panel">
+        <article class="glass-card ad-card">
+          <div class="card-header">
+            <h2>Reklam İzle ve Kazan</h2>
+            <span class="tag">+50 TL</span>
+          </div>
+          <p>
+            Reklamı izlemek için butona tıkla. 5 saniyelik reklam bittikten
+            sonra bakiyene 50 TL eklenecek.
+          </p>
+          <button id="watchAdBtn" class="primary-button">
+            Reklamı İzle
+          </button>
+          <div id="adLoading" class="ad-loading hidden">
+            <div class="spinner"></div>
+            <span class="countdown">
+              <span id="adCountdown">5</span> sn
+            </span>
+          </div>
+        </article>
+
+        <article class="glass-card ticket-card">
+          <div class="card-header">
+            <h2>Kazı Kazan Kartları</h2>
+            <span class="tag accent">Gerçekçi Efekt</span>
+          </div>
+          <div id="ticketList" class="ticket-list"></div>
+        </article>
+
+        <article class="glass-card info-card">
+          <h2>Oyun Akışı</h2>
+          <ol>
+            <li>Reklam izleyerek bakiyeni artır.</li>
+            <li>Beğendiğin fiyat aralığındaki kartı satın al.</li>
+            <li>Kartın üzerindeki kapalı alanları kazı.</li>
+            <li>3 aynı rakamı yakalarsan ödül senin!</li>
+            <li>Kazandığın miktar otomatik olarak bakiyene eklenir.</li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="board-panel">
+        <article class="glass-card board-card">
+          <div class="board-header">
+            <div>
+              <h2 id="currentTicketTitle">Bir kart seç</h2>
+              <p id="currentTicketInfo" class="board-subtitle">
+                Başlamak için bir kazı kazan kartı satın al.
+              </p>
+            </div>
+            <div class="board-actions">
+              <button id="resetBtn" class="ghost-button">Sıfırla</button>
+            </div>
+          </div>
+          <div id="scratchBoard" class="scratch-board disabled">
+            <div class="empty-board">
+              <div class="empty-icon">🎟️</div>
+              <p>Henüz bir kart satın almadın.</p>
+              <span>Şansını denemek için sol taraftan kart seç.</span>
+            </div>
+          </div>
+          <div id="boardMessage" class="board-message"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="background-ornaments">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="orb orb-three"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      BALANCE: "kazikazan.balance",
+    };
+
+    const AD_REWARD = 50;
+
+    const WIN_LINES = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+
+    class ScratchGame {
+      constructor() {
+        this.tickets = [
+          {
+            id: "ticket-100",
+            name: "100 TL'lik Kart",
+            price: 100,
+            winChance: 0.15,
+            prizeMultiplier: 8,
+            fillerMultipliers: [0.5, 1, 1.5, 2.5, 4],
+          },
+          {
+            id: "ticket-300",
+            name: "300 TL'lik Kart",
+            price: 300,
+            winChance: 0.1,
+            prizeMultiplier: 7,
+            fillerMultipliers: [0.5, 1, 1.5, 2.5, 4.5],
+          },
+          {
+            id: "ticket-600",
+            name: "600 TL'lik Kart",
+            price: 600,
+            winChance: 0.07,
+            prizeMultiplier: 6,
+            fillerMultipliers: [0.5, 1, 1.8, 2.8, 4.2],
+          },
+          {
+            id: "ticket-800",
+            name: "800 TL'lik Kart",
+            price: 800,
+            winChance: 0.05,
+            prizeMultiplier: 6.5,
+            fillerMultipliers: [0.5, 1, 1.75, 3, 4.5],
+          },
+          {
+            id: "ticket-10000",
+            name: "10.000 TL'lik Kart",
+            price: 10000,
+            winChance: 0.02,
+            prizeMultiplier: 5,
+            fillerMultipliers: [0.1, 0.25, 0.5, 0.85, 1.5, 2.5],
+          },
+        ];
+
+        this.state = {
+          balance: 0,
+          adPlaying: false,
+          activeCard: null,
+          adTimer: null,
+        };
+
+        this.dom = {};
+
+        this.init();
+      }
+
+      init() {
+        this.cacheDom();
+        this.loadBalance();
+        this.updateBalanceDisplay();
+        this.renderTickets();
+        this.bindEvents();
+        this.renderEmptyBoard();
+      }
+
+      cacheDom() {
+        this.dom.balanceAmount = document.getElementById("balanceAmount");
+        this.dom.ticketList = document.getElementById("ticketList");
+        this.dom.board = document.getElementById("scratchBoard");
+        this.dom.boardMessage = document.getElementById("boardMessage");
+        this.dom.currentTicketTitle = document.getElementById("currentTicketTitle");
+        this.dom.currentTicketInfo = document.getElementById("currentTicketInfo");
+        this.dom.watchAdBtn = document.getElementById("watchAdBtn");
+        this.dom.adLoading = document.getElementById("adLoading");
+        this.dom.adCountdown = document.getElementById("adCountdown");
+        this.dom.resetBtn = document.getElementById("resetBtn");
+        this.dom.toastContainer = document.getElementById("toastContainer");
+      }
+
+      bindEvents() {
+        this.dom.watchAdBtn.addEventListener("click", () => this.handleWatchAd());
+        this.dom.resetBtn.addEventListener("click", () => this.handleReset());
+
+        this.dom.ticketList.addEventListener("click", (event) => {
+          const button = event.target.closest(".buy-button");
+          if (!button) return;
+          const ticketId = button.dataset.ticketId;
+          this.handleBuyTicket(ticketId);
+        });
+
+        this.dom.board.addEventListener("click", (event) => {
+          const cell = event.target.closest(".scratch-cell");
+          if (!cell || !this.state.activeCard) return;
+          const index = Number(cell.dataset.index);
+          this.scratchCell(index, cell);
+        });
+
+        this.dom.board.addEventListener("keydown", (event) => {
+          if (!this.state.activeCard) return;
+          const cell = event.target.closest(".scratch-cell");
+          if (!cell) return;
+          const index = Number(cell.dataset.index);
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            this.scratchCell(index, cell);
+          }
+        });
+      }
+
+      loadBalance() {
+        const stored = localStorage.getItem(STORAGE_KEYS.BALANCE);
+        if (stored) {
+          const value = Number(stored);
+          this.state.balance = Number.isFinite(value) ? value : 0;
+        }
+      }
+
+      persistBalance() {
+        localStorage.setItem(STORAGE_KEYS.BALANCE, String(this.state.balance));
+      }
+
+      updateBalanceDisplay(animate = false) {
+        this.dom.balanceAmount.textContent = `${this.formatCurrency(this.state.balance)}`;
+        if (animate) {
+          this.dom.balanceAmount.classList.add("pulse");
+          setTimeout(() => this.dom.balanceAmount.classList.remove("pulse"), 600);
+        }
+      }
+
+      renderTickets() {
+        this.dom.ticketList.innerHTML = "";
+        this.tickets.forEach((ticket) => {
+          const potentialPrize = this.calculatePrize(ticket);
+          const item = document.createElement("div");
+          item.className = "ticket-item";
+          item.dataset.ticketId = ticket.id;
+
+          item.innerHTML = `
+            <div class="ticket-info">
+              <div class="ticket-price">${ticket.name}</div>
+              <div class="ticket-chance">Kazanma Şansı: %${(ticket.winChance * 100).toFixed(0)}</div>
+              <div class="ticket-chance">Olası Ödül: <strong>${this.formatCurrency(potentialPrize)}</strong></div>
+            </div>
+            <button class="buy-button" data-ticket-id="${ticket.id}">
+              ${this.formatCurrency(ticket.price)}
+            </button>
+          `;
+
+          this.dom.ticketList.appendChild(item);
+        });
+      }
+
+      handleWatchAd() {
+        if (this.state.adPlaying) return;
+
+        this.state.adPlaying = true;
+        this.dom.watchAdBtn.disabled = true;
+        this.dom.adLoading.classList.remove("hidden");
+
+        let remaining = 5;
+        this.dom.adCountdown.textContent = `${remaining}`;
+
+        this.state.adTimer = setInterval(() => {
+          remaining -= 1;
+          this.dom.adCountdown.textContent = `${remaining}`;
+
+          if (remaining <= 0) {
+            clearInterval(this.state.adTimer);
+            this.state.adTimer = null;
+            this.onAdFinished();
+          }
+        }, 1000);
+      }
+
+      onAdFinished() {
+        this.state.adPlaying = false;
+        this.dom.watchAdBtn.disabled = false;
+        this.dom.adLoading.classList.add("hidden");
+        this.dom.adCountdown.textContent = "5";
+
+        this.addBalance(AD_REWARD);
+        this.showToast(`Tebrikler! Reklamdan ${this.formatCurrency(AD_REWARD)} kazandınız! 🎉`, "success");
+      }
+
+      stopAdCountdown() {
+        if (this.state.adTimer) {
+          clearInterval(this.state.adTimer);
+          this.state.adTimer = null;
+        }
+        this.state.adPlaying = false;
+        this.dom.watchAdBtn.disabled = false;
+        this.dom.adLoading.classList.add("hidden");
+        this.dom.adCountdown.textContent = "5";
+      }
+
+      handleBuyTicket(ticketId) {
+        const ticket = this.tickets.find((item) => item.id === ticketId);
+        if (!ticket) return;
+
+        if (this.state.balance < ticket.price) {
+          this.showToast("Yetersiz bakiye! Reklam izleyerek gelir elde edebilirsin.", "error");
+          return;
+        }
+
+        this.deductBalance(ticket.price);
+
+        const card = this.generateCard(ticket);
+        this.state.activeCard = card;
+
+        this.renderCard(card);
+        this.showBoardMessage("", "");
+        this.showToast(`${ticket.name} satın alındı! Kartı kazımaya başla.`, "success");
+      }
+
+      generateCard(ticket) {
+        const prize = this.calculatePrize(ticket);
+        const fillerValues = this.buildFillerValues(ticket, prize);
+        const isWinning = Math.random() < ticket.winChance;
+
+        if (isWinning) {
+          const winningLine = this.randomWinningLine();
+          const board = this.createWinningBoard(winningLine, prize, fillerValues);
+          return {
+            ticket,
+            prize,
+            board,
+            isWinning: true,
+            winningLine,
+            scratched: new Set(),
+            resolved: false,
+          };
+        }
+
+        const board = this.createLosingBoard(fillerValues, prize);
+        return {
+          ticket,
+          prize,
+          board,
+          isWinning: false,
+          winningLine: null,
+          scratched: new Set(),
+          resolved: false,
+        };
+      }
+
+      buildFillerValues(ticket, prize) {
+        const values = new Set();
+        values.add(ticket.price);
+
+        ticket.fillerMultipliers.forEach((multiplier) => {
+          const amount = Math.max(10, Math.round((ticket.price * multiplier) / 10) * 10);
+          if (amount > 0 && amount !== prize) {
+            values.add(amount);
+          }
+        });
+
+        const halfPrize = Math.max(10, Math.round(prize / 2 / 10) * 10);
+        if (halfPrize !== prize) {
+          values.add(halfPrize);
+        }
+
+        return Array.from(values);
+      }
+
+      randomWinningLine() {
+        const index = Math.floor(Math.random() * WIN_LINES.length);
+        return WIN_LINES[index];
+      }
+
+      createWinningBoard(winningLine, prize, fillerValues) {
+        const board = new Array(9).fill(null);
+        winningLine.forEach((idx) => {
+          board[idx] = prize;
+        });
+
+        let attempts = 0;
+        while (true) {
+          attempts += 1;
+          for (let i = 0; i < board.length; i += 1) {
+            if (board[i] === null) {
+              board[i] = this.randomFromArray(fillerValues);
+            }
+          }
+
+          if (!this.hasAdditionalWinningLine(board, winningLine)) {
+            break;
+          }
+
+          if (attempts > 100) {
+            break;
+          }
+
+          for (let i = 0; i < board.length; i += 1) {
+            if (!winningLine.includes(i)) {
+              board[i] = null;
+            }
+          }
+        }
+
+        return board;
+      }
+
+      createLosingBoard(fillerValues, prize) {
+        const pool = [...fillerValues, prize];
+        let board = [];
+        let attempts = 0;
+
+        do {
+          attempts += 1;
+          board = Array.from({ length: 9 }, () => this.randomFromArray(pool));
+          if (attempts > 150) {
+            for (let i = 0; i < WIN_LINES.length; i += 1) {
+              const [a, b, c] = WIN_LINES[i];
+              if (board[a] === board[b] && board[b] === board[c]) {
+                const alternatives = fillerValues.filter((val) => val !== board[a]);
+                board[c] = this.randomFromArray(alternatives.length ? alternatives : fillerValues);
+              }
+            }
+            break;
+          }
+        } while (this.hasAnyWinningLine(board));
+
+        return board;
+      }
+
+      hasAdditionalWinningLine(board, mainLine) {
+        return WIN_LINES.some((line) => {
+          const [a, b, c] = line;
+          const sameValue = board[a] === board[b] && board[b] === board[c];
+          if (!sameValue) return false;
+          const isMainLine = mainLine.includes(a) && mainLine.includes(b) && mainLine.includes(c);
+          return !isMainLine;
+        });
+      }
+
+      hasAnyWinningLine(board) {
+        return WIN_LINES.some(([a, b, c]) => board[a] === board[b] && board[b] === board[c]);
+      }
+
+      renderCard(card) {
+        this.dom.board.classList.remove("disabled");
+        this.dom.board.innerHTML = "";
+
+        this.dom.currentTicketTitle.textContent = card.ticket.name;
+        this.dom.currentTicketInfo.textContent = "3 aynı değeri bul, ödülü kap!";
+
+        card.board.forEach((value, index) => {
+          const cell = document.createElement("div");
+          cell.className = "scratch-cell";
+          cell.dataset.index = String(index);
+          cell.setAttribute("role", "button");
+          cell.setAttribute("tabindex", "0");
+          cell.innerHTML = `
+            <div class="cell-value">${this.formatCurrency(value)}</div>
+            <div class="cell-overlay"></div>
+          `;
+          this.dom.board.appendChild(cell);
+        });
+      }
+
+      renderEmptyBoard() {
+        this.dom.board.classList.add("disabled");
+        this.dom.board.innerHTML = `
+          <div class="empty-board">
+            <div class="empty-icon">🎟️</div>
+            <p>Henüz bir kart satın almadın.</p>
+            <span>Şansını denemek için sol taraftan kart seç.</span>
+          </div>
+        `;
+        this.dom.currentTicketTitle.textContent = "Bir kart seç";
+        this.dom.currentTicketInfo.textContent = "Başlamak için bir kazı kazan kartı satın al.";
+      }
+
+      scratchCell(index, cellElement) {
+        const card = this.state.activeCard;
+        if (!card) return;
+        if (card.scratched.has(index)) return;
+
+        card.scratched.add(index);
+        cellElement.classList.add("scratched");
+
+        this.evaluateBoard(card);
+      }
+
+      evaluateBoard(card) {
+        if (card.resolved) return;
+
+        for (const line of WIN_LINES) {
+          if (!line.every((idx) => card.scratched.has(idx))) {
+            continue;
+          }
+
+          const [a, b, c] = line;
+          const sameValue = card.board[a] === card.board[b] && card.board[b] === card.board[c];
+          if (sameValue) {
+            this.handleWin(card, line);
+            return;
+          }
+        }
+
+        if (card.scratched.size === card.board.length) {
+          this.handleLoss(card);
+        }
+      }
+
+      handleWin(card, winningLine) {
+        card.resolved = true;
+
+        this.highlightWinningCells(winningLine);
+        this.addBalance(card.prize);
+
+        this.showBoardMessage(
+          "win",
+          `
+            <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">🎉</div>
+            <div style="font-size: 1.2rem; margin-bottom: 0.25rem;">Tebrikler! Kazandın!</div>
+            <div style="font-size: 1rem;">+${this.formatCurrency(card.prize)}</div>
+          `
+        );
+
+        this.showToast(`Harika! ${this.formatCurrency(card.prize)} kazandın!`, "success");
+      }
+
+      handleLoss(card) {
+        card.resolved = true;
+        this.showBoardMessage(
+          "lose",
+          `
+            <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">😔</div>
+            <div style="font-size: 1.1rem; margin-bottom: 0.25rem;">Bu sefer olmadı.</div>
+            <div style="font-size: 0.95rem;">Bir sonraki kartta şansın dönebilir!</div>
+          `
+        );
+
+        this.showToast("Bu karttan ödül çıkmadı. Tekrar dene!", "warning");
+      }
+
+      highlightWinningCells(line) {
+        line.forEach((idx) => {
+          const cell = this.dom.board.querySelector(`.scratch-cell[data-index="${idx}"]`);
+          if (cell) {
+            cell.classList.add("win");
+          }
+        });
+      }
+
+      showBoardMessage(type, content) {
+        const baseClass = "board-message";
+        this.dom.boardMessage.className = baseClass;
+        if (type) {
+          this.dom.boardMessage.classList.add(type);
+        }
+
+        if (content) {
+          this.dom.boardMessage.classList.add("show");
+          this.dom.boardMessage.innerHTML = content;
+        } else {
+          this.dom.boardMessage.textContent = "";
+        }
+      }
+
+      addBalance(amount) {
+        this.state.balance += amount;
+        this.persistBalance();
+        this.updateBalanceDisplay(true);
+      }
+
+      deductBalance(amount) {
+        this.state.balance = Math.max(0, this.state.balance - amount);
+        this.persistBalance();
+        this.updateBalanceDisplay(true);
+      }
+
+      calculatePrize(ticket) {
+        return Math.max(10, Math.round((ticket.price * ticket.prizeMultiplier) / 10) * 10);
+      }
+
+      randomFromArray(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      formatCurrency(value) {
+        return `${value.toLocaleString("tr-TR")} TL`;
+      }
+
+      handleReset() {
+        const confirmed = window.confirm(
+          "Tüm verileriniz silinecek ve bakiyeniz 0'a dönecek. Emin misiniz?"
+        );
+
+        if (!confirmed) return;
+
+        this.state.balance = 0;
+        this.persistBalance();
+        this.updateBalanceDisplay();
+
+        localStorage.removeItem(STORAGE_KEYS.BALANCE);
+
+        if (this.state.adPlaying) {
+          this.stopAdCountdown();
+        }
+
+        this.state.activeCard = null;
+        this.renderEmptyBoard();
+        this.showBoardMessage("", "");
+        this.showToast("Oyun sıfırlandı. Yeni bir başlangıç!", "success");
+      }
+
+      showToast(message, type = "success") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+
+        const icons = {
+          success: "🎉",
+          error: "⚠️",
+          warning: "💡",
+        };
+
+        toast.innerHTML = `
+          <div class="toast-icon">${icons[type] || "ℹ️"}</div>
+          <div class="toast-message">${message}</div>
+        `;
+
+        this.dom.toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.animation = "toastIn 0.3s ease reverse";
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      new ScratchGame();
+    });
+  </script>
+</body>
+</html>
